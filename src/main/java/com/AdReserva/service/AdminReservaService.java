@@ -146,6 +146,16 @@ public class AdminReservaService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "La reserva ya se encuentra en el estado solicitado");
         }
+        String motivo = Optional.ofNullable(request.motivo())
+                .map(String::trim)
+                .filter(m -> !m.isEmpty())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Debes registrar un motivo para la gestión realizada"));
+
+        String comentarios = Optional.ofNullable(request.comentarios())
+                .map(String::trim)
+                .filter(c -> !c.isEmpty())
+                .orElse(null);
 
         reserva.setEstado(accion.estadoResultado());
         reservaRepository.save(reserva);
@@ -154,8 +164,8 @@ public class AdminReservaService {
         gestion.setReservaId(reserva.getId());
         gestion.setUsuarioGestionId(request.usuarioGestionId());
         gestion.setAccion(accion.accionBd());
-        gestion.setMotivo(request.motivo().trim());
-        gestion.setComentarios(request.comentarios() != null ? request.comentarios().trim() : null);
+        gestion.setMotivo(motivo);
+        gestion.setComentarios(comentarios);
         reservaGestionRepository.save(gestion);
 
         AdminReservaProjection projection = reservaRepository.buscarReservaPorId(reserva.getId());
